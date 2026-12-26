@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Student Performance Analyzer — predict math scores using a trained decision tree model.">
+  <title>Student Performance Analyzer</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <a class="brand" href="/">
+        <span class="brand-mark">SA</span>
+        <span><strong>Student</strong><small>Performance Analyzer</small></span>
+      </a>
+      <div class="side-label">WORKSPACE</div>
+      <a class="nav-link active" href="#overview"><span class="nav-icon">▦</span> Overview</a>
+      <a class="nav-link" href="#predictor"><span class="nav-icon">⌁</span> Score Predictor</a>
+      <a class="nav-link" href="#model"><span class="nav-icon">◎</span> Model Insights</a>
+      <div class="sidebar-note">
+        <div class="note-icon">✦</div>
+        <strong>Make data useful.</strong>
+        <p>Explore a student's expected math performance with a trained machine learning model.</p>
+      </div>
+      <div class="sidebar-foot"><span class="status-dot"></span> Model ready</div>
+    </aside>
+
+    <main class="main-content">
+      <header class="topbar">
+        <div>
+          <div class="eyebrow">STUDENT ANALYTICS / OVERVIEW</div>
+          <h1>Performance dashboard</h1>
+          <p class="subtitle">A clear view of model performance and individual score predictions.</p>
+        </div>
+        <div class="topbar-chip"><span class="status-dot"></span> Decision Tree Regressor</div>
+      </header>
+
+      <section id="overview" class="stats-grid">
+        <article class="stat-card">
+          <div class="stat-top"><span>Mean Absolute Error</span><span class="stat-symbol">↔</span></div>
+          <div class="stat-value" id="mae">—</div>
+          <div class="stat-foot">Average prediction error · marks</div>
+        </article>
+        <article class="stat-card">
+          <div class="stat-top"><span>Root Mean Squared Error</span><span class="stat-symbol">⌁</span></div>
+          <div class="stat-value" id="rmse">—</div>
+          <div class="stat-foot">Error measure · marks</div>
+        </article>
+        <article class="stat-card accent-card">
+          <div class="stat-top"><span>R² Score</span><span class="stat-symbol">↗</span></div>
+          <div class="stat-value" id="r2">—</div>
+          <div class="stat-foot">Explained variance score</div>
+        </article>
+      </section>
+
+      <section class="content-grid">
+        <article id="predictor" class="panel predictor-panel">
+          <div class="panel-heading">
+            <div>
+              <div class="eyebrow">MACHINE LEARNING</div>
+              <h2>Predict a math score</h2>
+              <p>Enter the student's details and previous subject scores.</p>
+            </div>
+            <span class="panel-tag">LIVE PREDICTION</span>
+          </div>
+
+          <form id="prediction-form">
+            <div class="form-section-title"><span>01</span> Student information</div>
+            <div class="form-grid">
+              <label>Gender
+                <select name="gender" required></select>
+              </label>
+              <label>Race / ethnicity
+                <select name="race/ethnicity" required></select>
+              </label>
+              <label class="full-field">Parental level of education
+                <select name="parental level of education" required></select>
+              </label>
+              <label>Lunch type
+                <select name="lunch" required></select>
+              </label>
+              <label>Test preparation
+                <select name="test preparation course" required></select>
+              </label>
+            </div>
+
+            <div class="form-section-title score-title"><span>02</span> Previous subject scores</div>
+            <div class="form-grid">
+              <label>Reading score <span class="field-hint">0–100</span>
+                <input type="number" name="reading score" min="0" max="100" step="1" placeholder="e.g. 75" required>
+              </label>
+              <label>Writing score <span class="field-hint">0–100</span>
+                <input type="number" name="writing score" min="0" max="100" step="1" placeholder="e.g. 80" required>
+              </label>
+            </div>
+
+            <div class="form-actions">
+              <button class="primary-button" type="submit" id="predict-button">Generate prediction <span>→</span></button>
+              <button class="reset-button" type="reset">Clear form</button>
+            </div>
+            <div id="form-message" class="form-message" role="alert" aria-live="polite"></div>
+          </form>
+        </article>
+
+        <aside class="right-column">
+          <article class="panel result-panel" aria-live="polite">
+            <div class="result-kicker">PREDICTION RESULT</div>
+            <div class="result-icon">✧</div>
+            <h2 id="result-title">Your result will appear here</h2>
+            <p id="result-description">Complete the form to estimate the student's math score.</p>
+            <div class="score-display"><span id="predicted-score">—</span><small>/ 100</small></div>
+            <div class="score-track"><div id="score-fill"></div></div>
+            <div class="result-category" id="result-category">Awaiting input</div>
+          </article>
+
+          <article id="model" class="panel category-panel">
+            <div class="panel-heading compact">
+              <div><div class="eyebrow">REFERENCE</div><h2>Performance bands</h2></div>
+            </div>
+            <div class="band-list">
+              <div class="band-row"><span class="band-dot band-one"></span><span>Needs Improvement</span><strong>0–49</strong></div>
+              <div class="band-row"><span class="band-dot band-two"></span><span>Average</span><strong>50–69</strong></div>
+              <div class="band-row"><span class="band-dot band-three"></span><span>Good</span><strong>70–84</strong></div>
+              <div class="band-row"><span class="band-dot band-four"></span><span>Excellent</span><strong>85–100</strong></div>
+            </div>
+            <p class="fine-print">These are project-defined score ranges, not official labels from the dataset.</p>
+          </article>
+        </aside>
+      </section>
+
+      <footer class="footer">
+        <span>Student Performance Analyzer</span>
+        <span>Predictions are estimates, not guarantees.</span>
+      </footer>
+    </main>
+  </div>
+  <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>
